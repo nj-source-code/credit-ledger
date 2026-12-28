@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Ledger | Tai</title>
+<style>
+:root {
+  color-scheme: dark; --bg:#090d12; --panel:#10161d; --line:#26313c;
+  --text:#e7edf3; --muted:#8493a4; --green:#b5f6ab; --amber:#e9c18b;
+}
+* {box-sizing:border-box}
+body {margin:0; background:radial-gradient(ellipse at 70% 0,#18242d 0,transparent 58%),var(--bg); color:var(--text); font:15px system-ui,sans-serif; min-height:100vh}
+.terminal {max-width:1160px; margin:auto; padding:48px 24px 34px}
+.mono {font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.top {display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:22px; gap:12px}
+.brand {display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:.12em; font-size:14px}
+.logo {display:grid; place-items:center; width:36px; height:36px; background:#15251e; border:1px solid #385847; color:var(--green); font-size:20px; border-radius:7px}
+.status {color:var(--green); font-size:12px; white-space:nowrap}
+.status:before {content:""; display:inline-block; width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:9px}
+.header {display:flex; justify-content:space-between; align-items:end; gap:16px; margin:31px 0 25px}
+.kicker {font-size:11px; letter-spacing:.17em; color:var(--muted); text-transform:uppercase}
+h1 {font-size:clamp(35px,5vw,52px); letter-spacing:-.055em; line-height:1; margin:8px 0 0; font-weight:600}
+.account {font-size:13px; color:var(--muted); text-align:right; line-height:1.7}
+.account strong {color:var(--text);font-size:17px;font-weight:500}
+.layout {display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.panel {border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:25px 27px}
+.balance {background:linear-gradient(125deg,#141e24,#0e1718 90%);position:relative;overflow:hidden}
+.balance:after {content:"";position:absolute; width:240px;height:240px; border:1px solid #27503c;border-radius:50%;right:-80px;top:-110px;box-shadow:0 0 0 24px #1c3028,0 0 0 48px #172722;opacity:.6;pointer-events:none}
+.balance h2 {color:var(--muted);font:12px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;margin:0}
+.number {display:flex;align-items:baseline;gap:14px;margin:14px 0 9px;position:relative;z-index:1}
+.number strong {font-size:clamp(86px,13vw,145px);line-height:1;letter-spacing:-.09em;color:var(--green);font-weight:500}
+.number span {font-size:37px;color:#6f837d}
+.balance p {color:#a5bcaf;margin:0 0 22px;font-size:14px}
+.track {display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.track i {height:10px;border-radius:2px;background:#303b43}
+.track i.free {background:var(--green)}
+.summary h2,.inventory h2 {font-size:15px;margin:0 0 16px;font-weight:600}
+.stat {display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.stat span {color:var(--muted)}
+.stat b {font:25px ui-monospace,monospace; color:var(--text)}
+.stat:last-child b {color:var(--green)}
+.inventory {margin-top:16px}
+.inventory-head {display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.inventory-head small {color:var(--muted);font-size:12px}
+.slots {display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.slot {border:1px solid #303941;border-radius:7px;background:#151c23;padding:13px 11px;min-width:0}
+.slot .id {font-size:13px;color:#8493a4;letter-spacing:.04em}
+.slot .state {font-size:11px;color:#9da8b3;margin-top:12px;letter-spacing:.06em}
+.slot.free {border-color:#416551;background:#17271f}
+.slot.free .id,.slot.free .state {color:var(--green)}
+.controls {display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+button {cursor:pointer;border-radius:6px;border:1px solid #354650;background:#1b2630;color:var(--text);padding:11px 16px;font:600 13px system-ui,sans-serif;transition:filter .15s}
+button:hover {filter:brightness(1.25)}
+button:disabled {opacity:.35;cursor:not-allowed}
+button.primary {background:var(--green);color:#132319;border-color:var(--green)}
+button:focus-visible {outline:2px solid var(--amber);outline-offset:3px}
+#message {font-size:12px;color:var(--muted);margin-left:auto}
+footer {display:flex;justify-content:space-between;gap:12px;margin-top:22px;color:var(--muted);font-size:11px;letter-spacing:.05em}
+@media(max-width:660px) {
+ .terminal{padding:24px 15px}.layout{grid-template-columns:1fr}.panel{padding:20px}
+ .header{align-items:start}.account{font-size:11px}.account strong{font-size:15px}
+ .slots{gap:5px}.slot{padding:11px 4px;text-align:center}.slot .state{font-size:9px;letter-spacing:0}
+ .inventory-head{align-items:start}.inventory-head small{text-align:right}
+ #message{width:100%;margin-left:0}footer{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<main class="terminal">
+  <div class="top mono">
+    <div class="brand"><span class="logo"> &gt;_ </span> CREDIT LEDGER</div>
+    <span class="status">SESSION ACTIVE</span>
+  </div>
+
+  <header class="header">
+    <div><div class="kicker mono">Account / monthly allowance</div><h1>Balance terminal</h1></div>
+    <div class="account mono">ACCOUNT HOLDER<br><strong>TAI</strong><br>PERSONAL ACCOUNT</div>
+  </header>
+
+  <div class="layout">
+    <section class="panel balance" aria-label="Available balance">
+      <h2>Available credits</h2>
+      <div class="number mono"><strong id="balance" aria-live="polite">02</strong><span>/ 05</span></div>
+      <p id="percentage">40% of monthly allowance remaining</p>
+      <div class="track" id="track" aria-hidden="true"></div>
+    </section>
+    <section class="panel summary">
+      <h2>Account summary</h2>
+      <div class="stat"><span>Monthly allocation</span><b>05</b></div>
+      <div class="stat"><span>Credits redeemed</span><b id="used">03</b></div>
+      <div class="stat"><span>Available balance</span><b id="remaining">02</b></div>
+    </section>
+  </div>
+
+  <section class="panel inventory">
+    <div class="inventory-head"><h2>Credit register</h2><small class="mono">5 UNITS / MONTH</small></div>
+    <div class="slots" id="slots"></div>
+    <div class="controls">
+      <button class="primary" id="redeem">Redeem 1 credit</button>
+      <button id="undo">Undo redemption</button>
+      <button id="reset">New month</button>
+      <span id="message" role="status">Balance initialized.</span>
+    </div>
+  </section>
+
+  <footer class="mono"><span>LEDGER / TAI-005</span><span>LOCAL STORAGE · DEVICE ONLY</span></footer>
+</main>
+<script>
+const QUOTA = 5;
+const KEY = "tai-credit-ledger-v1";
+const $ = id => document.getElementById(id);
+let used = 3;
+try {
+  const stored = localStorage.getItem(KEY);
+  if (stored !== null && /^\d+$/.test(stored)) used = Math.min(QUOTA, Number(stored));
+} catch (_) {}
+const two = n => String(n).padStart(2,"0");
+function render(message) {
+  const available = QUOTA - used;
+  $("balance").textContent = two(available);
+  $("remaining").textContent = two(available);
+  $("used").textContent = two(used);
+  $("percentage").textContent = (available / QUOTA * 100) + "% of monthly allowance remaining";
+  $("track").innerHTML = "";
+  $("slots").innerHTML = "";
+  for (let i = 1; i <= QUOTA; i++) {
+    const free = i > used;
+    const bar = document.createElement("i");
+    if (free) bar.className = "free";
+    $("track").appendChild(bar);
+    const slot = document.createElement("div");
+    slot.className = "slot mono" + (free ? " free" : "");
+    slot.innerHTML = '<div class="id">CR-' + two(i) +
+      '</div><div class="state">' + (free ? "● AVAILABLE" : "— REDEEMED") + '</div>';
+    $("slots").appendChild(slot);
+  }
+  $("redeem").disabled = available === 0;
+  $("undo").disabled = used === 0;
+  $("message").textContent = message;
+}
+function save(message) {
+  try { localStorage.setItem(KEY, String(used)); }
+  catch (_) { message += " (Storage unavailable.)"; }
+  render(message);
+}
+$("redeem").onclick = () => {
+  if (used < QUOTA) { used++; save("CR-" + two(used) + " redeemed."); }
+};
+$("undo").onclick = () => {
+  if (used > 0) { const id = used--; save("CR-" + two(id) + " restored."); }
+};
+$("reset").onclick = () => {
+  if (confirm("Start a new monthly allowance of 5 credits?")) {
+    used = 0; save("Monthly allowance renewed.");
+  }
+};
+render("Balance ready.");
+</script>
+</body>
+</html>
+
+
